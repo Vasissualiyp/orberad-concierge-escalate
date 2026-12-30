@@ -1,0 +1,13 @@
+{
+  "name": "actl-concierge-escalate-dev",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "description": "Development tools for the browser code of actl-concierge-escalate (lint, format). Nothing here is shipped.",
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.3.0"
+  }
+}

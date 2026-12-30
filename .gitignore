@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv*/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+node_modules
+test-results/
+playwright-report/
+.direnv/
+result
+result-*
+tests/browser/shots/

@@ -1,0 +1,280 @@
+/* The button under a turn and the escalation sheet. Colours come from the theme's tokens. */
+.ce-action {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s2);
+  max-width: 100%;
+  margin-top: var(--s2);
+}
+
+.ce-action:empty {
+  display: none;
+}
+
+.btn.ce-strong {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.ce-status {
+  color: var(--muted);
+  font-size: var(--t-sm);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.ce-sent {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit);
+  color: var(--accent);
+  font-size: var(--t-sm);
+}
+
+/* a quiet button shows with the turn's hover or focus; where there is no hover it always does */
+@media (hover: hover) and (pointer: fine) {
+  .cc-turn:not(:hover):not(:focus-within) .ce-quiet {
+    opacity: 0;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .ce-action .btn,
+  .ce-sent {
+    min-height: 44px;
+  }
+}
+
+.esc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  min-width: 0;
+}
+
+.esc [hidden] {
+  display: none;
+}
+
+.esc-sec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.esc-h,
+.esc-label {
+  color: var(--muted);
+  font-size: var(--t-xs);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.esc-reasons,
+.esc-models {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.esc-chip {
+  padding: 2px var(--s3);
+  border: 1px solid var(--w-error);
+  border-radius: var(--r-full);
+  font-size: var(--t-xs);
+  line-height: var(--lh-md);
+  overflow-wrap: anywhere;
+}
+
+.esc-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.esc-turnsn {
+  min-width: 2ch;
+  text-align: center;
+  font-weight: 700;
+}
+
+.esc-targets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.esc-target {
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  overflow-wrap: anywhere;
+}
+
+.esc-target.sel {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+}
+
+.esc-pick {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+  min-height: var(--hit);
+  cursor: pointer;
+}
+
+.esc-pick input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.esc-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  min-width: 0;
+}
+
+.esc-repo {
+  max-width: 100%;
+  min-height: var(--hit);
+}
+
+.btn.esc-model.on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.esc-agenttext {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.esc-muted,
+.esc-dir,
+.esc-today {
+  color: var(--muted);
+  font-size: var(--t-xs);
+  overflow-wrap: anywhere;
+}
+
+.esc-note {
+  width: 100%;
+  min-height: 68px;
+  padding: var(--s2);
+  box-sizing: border-box;
+  resize: vertical;
+}
+
+.esc-what {
+  padding: var(--s1) var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+
+.esc-what summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--hit);
+  cursor: pointer;
+}
+
+.esc-what summary::before {
+  content: '';
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin: 0 calc(var(--s2) + 3px) 0 3px;
+  border: solid var(--muted);
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+
+.esc-what[open] summary::before {
+  transform: rotate(135deg);
+}
+
+.esc-whatbody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-width: 0;
+  padding-bottom: var(--s2);
+}
+
+.esc-filehead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s2);
+  margin-bottom: var(--s1);
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+
+.esc-filename {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.esc-pre {
+  max-height: 30vh;
+  margin: 0;
+  padding: var(--s2);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  font: var(--t-code) / var(--lh-code) var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.esc-warn,
+.esc-blocked {
+  flex: 1 0 100%;
+  font-size: var(--t-sm);
+  overflow-wrap: anywhere;
+}
+
+.esc-blocked {
+  color: var(--danger);
+}
+
+.esc-foot {
+  position: sticky;
+  bottom: calc(-1 * var(--s4));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  margin: 0 calc(-1 * var(--s4)) calc(-1 * var(--s4));
+  padding: var(--s2) var(--s4);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.esc-grow {
+  flex: 1;
+}
+
+@media (max-width: 639px) {
+  .esc-primary {
+    flex: 1 0 100%;
+  }
+
+  .esc-note {
+    font-size: 16px;
+  }
+}

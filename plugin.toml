@@ -1,0 +1,29 @@
+manifest = 1
+id = "concierge-escalate"
+name = "Concierge escalate"
+version = "0.1.0"
+description = "Hand what the concierge could not do to a coding agent, after you confirm it."
+license = "AGPL-3.0-or-later"
+
+[requires]
+core = ">=1.13,<2"
+concierge = ">=0.2"
+
+[optional]
+
+[python]
+dependencies = []
+
+[system]
+commands = [
+  { name = "git", optional = true, check = ["git", "--version"], reason = "Finds the worktrees of a configured checkout when an earlier agent is offered again" },
+]
+services = []
+
+[entry]
+python = "actl_concierge_escalate:contributor"
+
+[uses]
+network = ["another machine of your inventory, only when a configured checkout is on it"]
+files = ["its own state directory: ids, refs and counts of what was sent", "the configured checkout, through the files core puts into an agent's upload folder"]
+programs = ["git"]
