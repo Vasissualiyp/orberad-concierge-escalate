@@ -1,5 +1,7 @@
 # orberad-concierge-escalate
 
+<img src="docs/orberad.svg" align="right" width="72" alt="The logo of Orberad">
+
 A plugin for [Orberad](https://github.com/Vasissualiyp/orberad): hand what the
 [concierge](https://github.com/Vasissualiyp/orberad-concierge) could not do to a coding agent, after you confirm it.
 
