@@ -10,11 +10,11 @@ import pytest
 
 pytest.importorskip("playwright.sync_api")
 
-from agentctl_core.auth.pairing import Pairing
-from agentctl_core.kernel.clock import iso
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.testing import browser
-from agentctl_core.web.cmd import new_pairing
+from orberad.auth.pairing import Pairing
+from orberad.kernel.clock import iso
+from orberad.kernel.paths import Paths
+from orberad.testing import browser
+from orberad.web.cmd import new_pairing
 
 from realserver import CANNOT, Real
 
@@ -32,7 +32,7 @@ def view_of(real: Real, size=browser.DESKTOP, theme="light", phone=False, allow=
         watch = browser.watch_console(page)
         for pattern in allow:
             watch.allow(pattern)
-        pairing = Pairing(Paths.from_env({"ACTL_HOME": str(real.home)}))
+        pairing = Pairing(Paths.from_env({"ORBERAD_HOME": str(real.home)}))
         link = new_pairing(pairing, real.server.url.rstrip("/"), name="", role=role)["link"]
         browser.paired_page(real.server, page, link)
         if phone:

@@ -21,7 +21,7 @@ commands = [
 services = []
 
 [entry]
-python = "actl_concierge_escalate:contributor"
+python = "orberad_concierge_escalate:contributor"
 
 [uses]
 network = ["another machine of your inventory, only when a configured checkout is on it"]

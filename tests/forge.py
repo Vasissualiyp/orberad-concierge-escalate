@@ -1,4 +1,4 @@
-"""A plugin of the tests (``ACTL_CONTRIB=forge:contributor``): it writes a note on a turn under
+"""A plugin of the tests (``ORBERAD_CONTRIB=forge:contributor``): it writes a note on a turn under
 this plugin's name, as any other plugin could, and with ``FORGE_HANG`` a server never comes back
 from sending a message, before or after it went, so that a test can kill it right there."""
 
@@ -47,7 +47,7 @@ class _Contributor:
     requires = ()
 
     def register(self, api: Any) -> None:
-        from agentctl_core.kernel.contrib import CliCommand
+        from orberad.kernel.contrib import CliCommand
 
         api.points.contribute("core.cli", CliCommand("forge-note", "tests", "forge:Command"))
         api.on_ready(self._ready)

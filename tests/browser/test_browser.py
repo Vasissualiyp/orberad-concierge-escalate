@@ -81,7 +81,7 @@ def test_send_a_failed_turn(real, name, size, theme) -> None:
         if not what.evaluate("e => e.open"):
             what.locator("summary").click()
         expect(page.get_by_test_id("esc-prompt")).to_contain_text("use the colours of the docs")
-        expect(page.get_by_test_id("esc-prompt")).to_contain_text("[actl] attached files")
+        expect(page.get_by_test_id("esc-prompt")).to_contain_text("[orberad] attached files")
         expect(page.get_by_test_id("esc-file-REQUEST.md")).to_contain_text("Concierge escalation")
         expect(send).to_be_enabled()
         page.get_by_test_id("esc-prompt").scroll_into_view_if_needed()

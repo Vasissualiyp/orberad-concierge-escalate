@@ -1,4 +1,4 @@
-"""A real ``actl web serve`` with the real backend: a home of its own, this plugin and the
+"""A real ``orberad web serve`` with the real backend: a home of its own, this plugin and the
 concierge from ``[plugins] paths``, core's fake agent in real panes and the concierge's scripted
 engine."""
 
@@ -15,8 +15,8 @@ import time
 from pathlib import Path
 from typing import Any
 
-from agentctl_core.testing import plugins
-from agentctl_core.testing.web import PERSON, ServerProcess, pair
+from orberad.testing import plugins
+from orberad.testing.web import PERSON, ServerProcess, pair
 
 from concierge_tree import REPO, TREE
 
@@ -64,7 +64,7 @@ def concierge_settings(script: Path, dump: Path) -> dict[str, Any]:
     }
 
 
-FORGE = {"ACTL_CONTRIB": "forge:contributor", "PYTHONPATH": str(TESTS)}
+FORGE = {"ORBERAD_CONTRIB": "forge:contributor", "PYTHONPATH": str(TESTS)}
 
 
 class Person:
@@ -83,7 +83,7 @@ class Person:
         return made.json()
 
     def post(self, path: str, body: dict, status: int = 200) -> Any:
-        made = self.owner.post(path, {"via": "click", **body}, {"x-actl-via": "click"})
+        made = self.owner.post(path, {"via": "click", **body}, {"x-orberad-via": "click"})
         assert made.status == status, (path, made.status, made.body)
         return made.json()
 
@@ -156,7 +156,7 @@ class Real(Person):
     def __init__(self, root: Path, *, tilde: bool = False) -> None:
         """With `tilde` the server's HOME is `root` and the checkout is configured as
         ``~/demo-project``, so that pictures show no directory of this machine."""
-        self.home = root / "actl"
+        self.home = root / "orberad"
         self.project = root / "demo-project"
         self.project.mkdir(parents=True)
         self.script_file = root / "script.json"
@@ -174,7 +174,7 @@ class Real(Person):
                 "harness.fake": {"work_s": 0.05},
             },
         )
-        self.env = {"ACTL_HOME": str(self.home), "ACTL_HOST_NAME": "box1"}
+        self.env = {"ORBERAD_HOME": str(self.home), "ORBERAD_HOST_NAME": "box1"}
         if tilde:
             self.env["HOME"] = str(root)
         self.server: Any = None
@@ -205,7 +205,7 @@ class Real(Person):
         self.idle(ref)
         return ref
 
-    def actl(self, *args: str, env: dict | None = None) -> subprocess.CompletedProcess:
+    def orberad(self, *args: str, env: dict | None = None) -> subprocess.CompletedProcess:
         """The command line as the person at it: the tests may run inside an agent."""
         return subprocess.run(
             [sys.executable, "-P", "-c", PERSON, *args],

@@ -10,9 +10,9 @@ import os
 import subprocess
 from typing import Any
 
-from agentctl_core.hosts import inventory, transport
-from agentctl_core.kernel import log
-from agentctl_core.kernel.errors import ActlError
+from orberad.hosts import inventory, transport
+from orberad.kernel import log
+from orberad.kernel.errors import OrberadError
 
 from .conf import Conf, Repo
 
@@ -63,7 +63,7 @@ def missing(backend: Any, repo: Repo) -> str:
     host = None if is_local(repo.host) else repo.host
     try:
         found = backend.complete_dir(host=host, path=repo.path.rstrip("/") + "/")
-    except ActlError:
+    except OrberadError:
         return "the machine does not answer"
     return "" if found.exists else "there is no such directory"
 
@@ -86,7 +86,7 @@ def worktrees(host: str, root: str) -> tuple[str, ...]:
     """The worktrees of the repository at `root`, itself included; empty when git says nothing."""
     try:
         text = _run_git(host, root)
-    except (ActlError, OSError, subprocess.SubprocessError) as error:
+    except (OrberadError, OSError, subprocess.SubprocessError) as error:
         _log.debug("no worktrees of %s: %s", root, error)
         return ()
     return tuple(t[len("worktree ") :] for t in text.splitlines() if t.startswith("worktree "))

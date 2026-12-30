@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as L from '../../src/actl_concierge_escalate/static/ccesclogic.js';
+import * as L from '../../src/orberad_concierge_escalate/static/ccesclogic.js';
 
 const turn = (extra = {}) => ({ id: 'ct-1', state: 'done', engine: 'claude', ...extra });
 const env = (extra = {}) => ({

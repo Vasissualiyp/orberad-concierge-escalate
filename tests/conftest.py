@@ -1,3 +1,3 @@
-"""Every test has a temporary ACTL_HOME (core's isolation plugin)."""
+"""Every test has a temporary ORBERAD_HOME (core's isolation plugin)."""
 
-pytest_plugins = ["agentctl_core.testing.isolation"]
+pytest_plugins = ["orberad.testing.isolation"]

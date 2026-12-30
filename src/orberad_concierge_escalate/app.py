@@ -7,9 +7,9 @@ from dataclasses import dataclass
 from functools import cached_property
 from typing import Any
 
-from agentctl_core.kernel import log
-from agentctl_core.kernel.errors import ActlError, Refused
-from agentctl_core.model.types import Event
+from orberad.kernel import log
+from orberad.kernel.errors import OrberadError, Refused
+from orberad.model.types import Event
 
 OWNER = "concierge-escalate"
 EVENT = "concierge-escalate.changed"
@@ -46,7 +46,7 @@ class App:
         """A note on the turn, for showing only: nothing reads it back to decide anything."""
         try:
             self.threads().note(turn_id, OWNER, json.dumps(value))
-        except ActlError as error:
+        except OrberadError as error:
             _log.info("no note on turn %s: %s", turn_id, error)
 
     def changed(self, turn_id: str) -> None:
@@ -67,5 +67,5 @@ def set_app(app: App | None) -> None:
 
 def get() -> App:
     if _APP is None:
-        raise ActlError("concierge-escalate is not booted")
+        raise OrberadError("concierge-escalate is not booted")
     return _APP

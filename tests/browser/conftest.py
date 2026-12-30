@@ -7,7 +7,7 @@ from realserver import Real
 
 @pytest.fixture(scope="module")
 def one_browser():
-    from agentctl_core.testing import browser  # needs Playwright, which only these tests do
+    from orberad.testing import browser  # needs Playwright, which only these tests do
 
     with browser.shared_browsers():
         yield

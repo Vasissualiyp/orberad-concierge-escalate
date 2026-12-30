@@ -5,8 +5,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from agentctl_core.kernel.contrib import Policy
-from agentctl_core.kernel.errors import NotFound, Refused
+from orberad.kernel.contrib import Policy
+from orberad.kernel.errors import NotFound, Refused
 
 from . import app, ccescalate, ccsteps
 from .reasons import reasons

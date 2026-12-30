@@ -10,9 +10,9 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from agentctl_core.agents import models
-from agentctl_core.kernel.clock import parse
-from agentctl_core.kernel.errors import ActlError, NotFound, Refused
+from orberad.agents import models
+from orberad.kernel.clock import parse
+from orberad.kernel.errors import NotFound, OrberadError, Refused
 
 from . import ccrender, ccrepos
 from .reasons import reason_lines, reasons
@@ -79,7 +79,7 @@ def check_model(backend: Any, conf: Any, host: str) -> list[dict[str, Any]]:
     far = None if ccrepos.is_local(host) else host
     try:
         kinds = backend.start_options(host=far).kinds
-    except ActlError:
+    except OrberadError:
         return []
     if not conf.choices:
         kind = next((k.id for k in kinds if k.default), kinds[0].id if kinds else "")
@@ -233,12 +233,12 @@ def _where(draft: _Draft, target: dict, rels: dict[str, str]) -> str:
         return next(iter(rels.values())).rsplit("/", 1)[0] + "/"
     if target["mode"] == "new":
         row = next(r for r in draft.repos if r["id"] == target["repo"])
-        return row["label"].rstrip("/") + "/.actl/uploads/<batch>/"
+        return row["label"].rstrip("/") + "/.orberad/uploads/<batch>/"
     cwd = target.get("cwd")
     if not cwd:
         return ""
     host = "" if ccrepos.is_local(target["host"]) else target["host"] + ":"
-    return f"{host}{cwd}/.actl/uploads/<batch>/"
+    return f"{host}{cwd}/.orberad/uploads/<batch>/"
 
 
 def _uploaded(entry: dict | None, files: dict[str, str]) -> dict[str, str]:
@@ -282,7 +282,7 @@ def build(handle: Any, req: Request, eid: str | None = None) -> Plan:
         target["upload"] = not rels
     shown = ccrender.shown_prompt(prompt, sizes)
     for name, rel in rels.items():
-        shown = shown.replace(f".actl/uploads/<batch>/{name}", rel)
+        shown = shown.replace(f".orberad/uploads/<batch>/{name}", rel)
     if stats["dropped"]:
         draft.warnings.append(f"older turns left out to fit the size cap: {stats['dropped']}")
     if req.again and draft.entry.get("maybe"):

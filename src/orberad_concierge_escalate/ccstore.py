@@ -14,8 +14,8 @@ from collections.abc import Iterator
 from datetime import UTC, datetime
 from typing import Any
 
-from agentctl_core.kernel.clock import iso
-from agentctl_core.kernel.errors import Refused
+from orberad.kernel.clock import iso
+from orberad.kernel.errors import Refused
 
 KEEP = 500
 WAIT_S = 0.2

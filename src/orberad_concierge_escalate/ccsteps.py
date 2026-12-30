@@ -9,11 +9,11 @@ from __future__ import annotations
 import time
 from typing import Any
 
-from agentctl_core.hosts import route
-from agentctl_core.kernel import log
-from agentctl_core.kernel.clock import iso
-from agentctl_core.kernel.errors import ActlError, NotFound, RateLimited, Refused
-from agentctl_core.model.types import Actor, StartSpec
+from orberad.hosts import route
+from orberad.kernel import log
+from orberad.kernel.clock import iso
+from orberad.kernel.errors import NotFound, OrberadError, RateLimited, Refused
+from orberad.model.types import Actor, StartSpec
 
 from . import ccrender, ccrepos
 from .ccescalate import Plan, Request, build, public_entry
@@ -43,7 +43,7 @@ def person(actor: Actor) -> None:
 
 
 def _unclear(error: Exception) -> bool:
-    if not isinstance(error, ActlError):
+    if not isinstance(error, OrberadError):
         return True
     if isinstance(error, Refused) and error.code == "host_down":
         return error.extra.get("status") not in CLEAN_HOST

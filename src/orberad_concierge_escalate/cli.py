@@ -1,4 +1,4 @@
-"""``actl concierge-escalate``: the dry run only. Sending is confirmed on the page, because core
+"""``orberad concierge-escalate``: the dry run only. Sending is confirmed on the page, because core
 cannot tell a person from an agent that hides on a command line. Refused inside an agent."""
 
 from __future__ import annotations
@@ -7,9 +7,9 @@ import argparse
 import json
 from typing import Any, TextIO
 
-from agentctl_core.agents import rails
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.kernel.store import JsonStore
+from orberad.agents import rails
+from orberad.kernel.errors import NotFound, Refused
+from orberad.kernel.store import JsonStore
 
 from . import app, ccescalate, ccrender
 

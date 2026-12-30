@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import tomllib
 
-from agentctl_core.kernel import config
-from agentctl_core.kernel.lazy import lazy
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.plugins import loader
-from agentctl_core.testing import plugins
+from orberad.kernel import config
+from orberad.kernel.lazy import lazy
+from orberad.kernel.paths import Paths
+from orberad.plugins import loader
+from orberad.testing import plugins
 
-from actl_concierge_escalate import __version__, conf, contributor, routes
 from concierge_tree import REPO, TREE, needs_concierge
+from orberad_concierge_escalate import __version__, conf, contributor, routes
 
 MANIFEST = tomllib.loads((REPO / "plugin.toml").read_text(encoding="utf-8"))
 
@@ -53,6 +53,6 @@ def test_contract_with_the_concierge(tmp_path) -> None:
 
 def test_without_the_concierge_it_is_blocked_with_a_reason() -> None:
     home = plugins.home_with(REPO)
-    paths = Paths.from_env({"ACTL_HOME": str(home)})
+    paths = Paths.from_env({"ORBERAD_HOME": str(home)})
     (found,) = loader.discover(paths, config.load(paths))
     assert found.state == "blocked" and "requires concierge >=0.2" in found.reason

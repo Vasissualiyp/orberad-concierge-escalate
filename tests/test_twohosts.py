@@ -34,7 +34,7 @@ def test_a_checkout_on_another_machine(two) -> None:
     turn = two.ask("draw a logo for demo-project")
     made = two.preview(turn["id"])
     assert made["target"]["host"] == "box2" and made["blocked"] is None
-    assert made["dir"] == f"box2:{two.project}/.actl/uploads/<batch>/"
+    assert made["dir"] == f"box2:{two.project}/.orberad/uploads/<batch>/"
     result = two.confirm(turn["id"], made)
     assert result["status"] == "sent", result
     ref = result["ref"]
@@ -154,15 +154,15 @@ def test_an_agent_that_moved_into_a_worktree_on_the_other_machine(two) -> None:
     assert made["blocked"] is None and made["dir"].startswith(f"box2:{tree}/")
     result = two.confirm(second["id"], made)
     assert (result["status"], result["ref"]) == ("sent", ref), result
-    (request,) = (tree / ".actl" / "uploads").rglob("REQUEST.md")
+    (request,) = (tree / ".orberad" / "uploads").rglob("REQUEST.md")
     assert request.read_text() == made["files"]["REQUEST.md"]["text"]
 
 
 def _moves(two: Two, ref: str, cwd: Path) -> None:
     """What the hook of an agent says when its session goes on in another directory."""
     event = {"session_id": "a-new-session", "source": "resume", "cwd": str(cwd)}
-    env = {**two.two.env["box2"], "ACTL_AGENT": ref.partition("/")[2]}
-    hook = [sys.executable, "-P", "-m", "agentctl_core.hook", "fake", "SessionStart"]
+    env = {**two.two.env["box2"], "ORBERAD_AGENT": ref.partition("/")[2]}
+    hook = [sys.executable, "-P", "-m", "orberad.hook", "fake", "SessionStart"]
     subprocess.run(hook, input=json.dumps(event).encode(), env=env, check=True)
 
 

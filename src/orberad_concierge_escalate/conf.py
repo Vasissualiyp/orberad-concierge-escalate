@@ -12,9 +12,9 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from agentctl_core.kernel import log
-from agentctl_core.kernel.contrib import SettingsSchema
-from agentctl_core.model import ids
+from orberad.kernel import log
+from orberad.kernel.contrib import SettingsSchema
+from orberad.model import ids
 
 _log = log.get("concierge-escalate")
 

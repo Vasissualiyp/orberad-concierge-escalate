@@ -1,5 +1,5 @@
 """Where the concierge's checkout is, for the tests that run the two plugins together:
-``ACTL_CONCIERGE_TREE``, else a directory ``actl-concierge`` beside this one."""
+``ORBERAD_CONCIERGE_TREE``, else a directory ``orberad-concierge`` beside this one."""
 
 from __future__ import annotations
 
@@ -10,10 +10,10 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parent.parent
-TREE = Path(os.environ.get("ACTL_CONCIERGE_TREE") or REPO.parent / "actl-concierge").resolve()
+TREE = Path(os.environ.get("ORBERAD_CONCIERGE_TREE") or REPO.parent / "orberad-concierge").resolve()
 WHY = (
     "needs a checkout of the plugin concierge (0.2 or later) with its tests: set "
-    "ACTL_CONCIERGE_TREE or clone actl-concierge beside this directory"
+    "ORBERAD_CONCIERGE_TREE or clone orberad-concierge beside this directory"
 )
 
 

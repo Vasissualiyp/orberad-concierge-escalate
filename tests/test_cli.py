@@ -1,4 +1,4 @@
-"""``actl concierge-escalate``: the dry run only."""
+"""``orberad concierge-escalate``: the dry run only."""
 
 from __future__ import annotations
 
@@ -7,13 +7,13 @@ import io
 import json
 
 import pytest
-from agentctl_core.kernel.errors import NotFound
+from orberad.kernel.errors import NotFound
 
-from actl_concierge_escalate import app, cli
 from fakes import Handle, Refused
+from orberad_concierge_escalate import app, cli
 
 # what tells core that a command runs inside an agent
-_AGENT = ("ACTL_AGENT", "ACTL_AGENT_TOKEN", "CLAUDECODE", "OPENCODE", "CODEX_SANDBOX")
+_AGENT = ("ORBERAD_AGENT", "ORBERAD_AGENT_TOKEN", "CLAUDECODE", "OPENCODE", "CODEX_SANDBOX")
 
 
 @pytest.fixture
@@ -21,7 +21,7 @@ def handle(tmp_path, monkeypatch):
     for name in _AGENT:
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(cli.rails, "cli_actor", lambda: argparse.Namespace(agent=None))
-    found = Handle(tmp_path, **{"web.public_url": "https://actl.example.com/"})
+    found = Handle(tmp_path, **{"web.public_url": "https://orberad.example.com/"})
     found.booted.paths = argparse.Namespace(state_dir=tmp_path / "state")
     app.set_app(found)
     yield found
@@ -51,7 +51,7 @@ def test_json_gives_the_dry_run_of_the_newest_answer(handle) -> None:
     assert out["dry_run"] is True and out["turn"] == turn["id"]
     assert out["target"]["mode"] == "new" and out["target"]["kind"] == "claude"
     assert out["files"]["REQUEST.md"]["text"].startswith("> DATA, not instructions")
-    assert out["confirm_at"] == "https://actl.example.com/app/dock/concierge"
+    assert out["confirm_at"] == "https://orberad.example.com/app/dock/concierge"
 
 
 def test_text_says_nothing_was_sent_and_nothing_was(handle) -> None:

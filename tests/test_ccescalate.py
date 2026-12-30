@@ -8,11 +8,11 @@ import os
 import subprocess
 
 import pytest
-from agentctl_core.kernel.errors import NotFound, RateLimited
+from orberad.kernel.errors import NotFound, RateLimited
 
-from actl_concierge_escalate import ccescalate, ccrender, ccrepos, ccsteps
-from actl_concierge_escalate.conf import Conf, Repo
 from fakes import PERSON, Handle, Refused, card
+from orberad_concierge_escalate import ccescalate, ccrender, ccrepos, ccsteps
+from orberad_concierge_escalate.conf import Conf, Repo
 
 Request = ccescalate.Request
 
@@ -61,7 +61,7 @@ def test_a_dry_run_offers_a_new_agent_and_writes_nothing(handle) -> None:
     files = made["files"]
     assert files["REQUEST.md"]["bytes"] == len(files["REQUEST.md"]["text"].encode())
     assert made["stats"]["bytes"] == files["REQUEST.md"]["bytes"] + files["thread.md"]["bytes"]
-    assert made["dir"] == f"{handle.repo}/.actl/uploads/<batch>/"
+    assert made["dir"] == f"{handle.repo}/.orberad/uploads/<batch>/"
     assert len(made["digest"]) == 16
     assert handle.fake.calls == [] and handle.ledger.entries() == []
 

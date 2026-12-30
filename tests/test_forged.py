@@ -7,14 +7,14 @@ from __future__ import annotations
 import json
 
 import pytest
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.model.records import RecordStore
+from orberad.kernel.paths import Paths
+from orberad.model.records import RecordStore
 
 from concierge_tree import needs_concierge
 from realserver import FORGE, Real, until
 
 pytestmark = needs_concierge
-# ACTL_AGENT as core reads it: an agent's key, or something that names no agent it knows
+# ORBERAD_AGENT as core reads it: an agent's key, or something that names no agent it knows
 CALLERS = {"agent": "fake-000000000001", "unknown": "not a key"}
 CLAIM = "ce-300317-174640-0a1b"
 
@@ -34,15 +34,15 @@ def forge(real: Real, caller: str, eid: str) -> str:
     """The ref of an idle agent in the checkout that says it was started for `eid`."""
     start = ("new", "-k", "fake", "-C", str(real.project), "--json", "good morning")
     claims = ("--ref", f"concierge_escalate={eid}", "--origin", "concierge-escalate")
-    by = {"ACTL_AGENT": CALLERS[caller]}
-    done = real.actl(*start, *claims, env=by)
+    by = {"ORBERAD_AGENT": CALLERS[caller]}
+    done = real.orberad(*start, *claims, env=by)
     assert done.returncode == 3 and "inside_agent" in done.stderr, done.stderr
-    done = real.actl(*start, env=by)
+    done = real.orberad(*start, env=by)
     assert done.returncode == 0, done.stderr
     ref = json.loads(done.stdout)["card"]["ref"]
     real.idle(ref)
     labels = {"refs": {"concierge_escalate": eid}, "origin": "concierge-escalate"}
-    store = RecordStore(Paths.from_env({"ACTL_HOME": str(real.home)}), host="box1")
+    store = RecordStore(Paths.from_env({"ORBERAD_HOME": str(real.home)}), host="box1")
     store.set_fields(ref.partition("/")[2], labels, source="test")
     record = real.get(f"/api/agents/{ref}")["record"]
     assert record["refs"] == {"concierge_escalate": eid}
@@ -90,16 +90,20 @@ def test_no_command_and_no_route_sends_for_an_agent(real) -> None:
     turn = real.ask("draw a logo for demo-project")
     made = real.preview(turn["id"])
     for caller in CALLERS.values():
-        inside = real.actl("concierge-escalate", "--turn", turn["id"], env={"ACTL_AGENT": caller})
+        inside = real.orberad(
+            "concierge-escalate", "--turn", turn["id"], env={"ORBERAD_AGENT": caller}
+        )
         assert inside.returncode == 3 and "REQUEST" not in inside.stdout
     stranger = type(real.owner)(real.server.url)  # no session at all
     body = {"turn": turn["id"], "id": made["id"], "digest": made["digest"], "confirm": True}
     for path in ("preview", "confirm"):
         said = stranger.post(
-            f"/api/x/concierge-escalate/{path}", {**body, "via": "click"}, {"x-actl-via": "click"}
+            f"/api/x/concierge-escalate/{path}",
+            {**body, "via": "click"},
+            {"x-orberad-via": "click"},
         )
         assert said.status in (401, 403), (path, said.status)
     assert stranger.get(f"/api/x/concierge-escalate/state?turns={turn['id']}").status == 401
     note = json.dumps({"ref": "box1/fake-000000000001", "sid": "000001", "status": "sent"})
-    assert real.actl("forge-note", turn["id"], note, env=FORGE).returncode == 0
+    assert real.orberad("forge-note", turn["id"], note, env=FORGE).returncode == 0
     assert real.said_of(turn["id"])["entry"] is None and real.cards() == {}

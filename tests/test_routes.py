@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import pytest
-from agentctl_core.kernel.contrib import RateCategory, Route
-from agentctl_core.kernel.lazy import lazy
-from agentctl_core.testing.web import InProcessServer
+from orberad.kernel.contrib import RateCategory, Route
+from orberad.kernel.lazy import lazy
+from orberad.testing.web import InProcessServer
 
-from actl_concierge_escalate import app, routes
 from fakes import Handle
+from orberad_concierge_escalate import app, routes
 
 BASE = routes.BASE
 
@@ -39,7 +39,7 @@ def made(tmp_path):
 
 
 def post(session, path, body, *, via="click"):
-    headers = {"x-actl-via": via} if via else {}
+    headers = {"x-orberad-via": via} if via else {}
     return session.post(f"{BASE}/{path}", body, headers)
 
 

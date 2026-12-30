@@ -9,11 +9,11 @@ import time
 from types import SimpleNamespace
 
 import pytest
-from agentctl_core.model.types import Actor
+from orberad.model.types import Actor
 
-from actl_concierge_escalate import app, ccescalate, ccrender, ccsteps, routes
-from actl_concierge_escalate.conf import Conf
 from fakes import PERSON, Handle, Refused, card
+from orberad_concierge_escalate import app, ccescalate, ccrender, ccsteps, routes
+from orberad_concierge_escalate.conf import Conf
 
 Request = ccescalate.Request
 MAYBE = "The message may have arrived already"

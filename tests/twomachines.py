@@ -6,8 +6,8 @@ from __future__ import annotations
 import shlex
 from pathlib import Path
 
-from agentctl_core.testing import plugins, twohosts
-from agentctl_core.testing.web import ServerProcess, pair
+from orberad.testing import plugins, twohosts
+from orberad.testing.web import ServerProcess, pair
 
 from concierge_tree import REPO, TREE
 from realserver import CANNOT, Person, concierge_settings, write_config
@@ -42,7 +42,7 @@ class Two(Person):
         self.two = twohosts.make(root / "two")
         self.project = self.two.homes["box2"] / "demo-project"
         self.project.mkdir()
-        home = self.two.homes["box1"] / "actl"
+        home = self.two.homes["box1"] / "orberad"
         script, dump = root / "script.json", root / "dump.jsonl"
         script.write_text(f'[{{"text": "{CANNOT}"}}, {{"result": "", "cost": 0}}]')
         plugins.home_with([TREE, REPO], home)
@@ -57,7 +57,7 @@ class Two(Person):
             },
         )
         env = dict(self.two.env["box1"])
-        env["ACTL_SSH_BIN"] = _cutting_ssh(self.two.root, env["ACTL_SSH_BIN"])
+        env["ORBERAD_SSH_BIN"] = _cutting_ssh(self.two.root, env["ORBERAD_SSH_BIN"])
         self.cut, self.lost = self.two.root / "cut", self.two.root / "lost"
         self.env = env
         self.server = ServerProcess(env=env)
@@ -75,7 +75,7 @@ class Two(Person):
     def files(self, made: dict) -> str:
         """The files on box2 are byte for byte what was shown; returns the message with the
         batch's name."""
-        uploads = self.project / ".actl" / "uploads"
+        uploads = self.project / ".orberad" / "uploads"
         found = [p.parent for p in uploads.rglob("REQUEST.md") if made["id"] in p.read_text()]
         (batch,) = found
         for name, shown in made["files"].items():

@@ -9,11 +9,11 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.kernel.store import JsonStore
-from agentctl_core.model.types import Actor
+from orberad.kernel.errors import NotFound, Refused
+from orberad.kernel.store import JsonStore
+from orberad.model.types import Actor
 
-from actl_concierge_escalate import app
+from orberad_concierge_escalate import app
 
 NOW = 1_900_000_000.0  # 2030-03-17T17:46:40Z
 GOOD = "The date picker in demo-project has two open tasks and nobody is working on either."
@@ -134,7 +134,7 @@ class Backend:
         self._step("upload", ref, name)
         batch = batch or "20300317-174640-abcdef"
         self.uploaded[name] = data
-        rel = f".actl/uploads/{batch}/{name}"
+        rel = f".orberad/uploads/{batch}/{name}"
         return SimpleNamespace(dir=batch, name=name, rel=rel, bytes=length)
 
     def act(self, ref: str, action: str, args: dict, actor: Actor) -> dict:

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from actl_concierge_escalate import ccrender
-from actl_concierge_escalate.reasons import has_substance, reason_lines, reasons
 from fakes import GOOD, make_turn
+from orberad_concierge_escalate import ccrender
+from orberad_concierge_escalate.reasons import has_substance, reason_lines, reasons
 
 
 def test_every_sign_of_failure_and_none_for_a_good_turn() -> None:
@@ -113,7 +113,7 @@ def test_request_names_the_public_program_and_is_capped() -> None:
     target = {"mode": "new", "kind": "claude", "model": ""}
     text = ccrender.render_request("ce-300317-174640-0a1b", turns, target, {"dropped": 0})
     assert len(text.encode()) <= ccrender.CAP_REQUEST
-    assert "actl-concierge" in text and "enginetools.py" in text
+    assert "orberad-concierge" in text and "enginetools.py" in text
     assert "a new agent (claude/default)" in text
     assert "Created: 2030-03-17T17:46:40Z" in text
 
@@ -134,6 +134,6 @@ def test_the_message_is_fixed_text_that_ends_with_the_note() -> None:
 
 def test_the_shown_message_has_the_lines_core_adds() -> None:
     shown = ccrender.shown_prompt("hello", {"REQUEST.md": 2048, "thread.md": 10})
-    assert "[actl] attached files" in shown
-    assert "- .actl/uploads/<batch>/REQUEST.md (2 KB, text/markdown)" in shown
-    assert "- .actl/uploads/<batch>/thread.md (10 B, text/markdown)" in shown
+    assert "[orberad] attached files" in shown
+    assert "- .orberad/uploads/<batch>/REQUEST.md (2 KB, text/markdown)" in shown
+    assert "- .orberad/uploads/<batch>/thread.md (10 B, text/markdown)" in shown

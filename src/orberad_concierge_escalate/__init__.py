@@ -22,14 +22,14 @@ class _Contributor:
     requires = ("concierge",)
 
     def register(self, api: Any) -> None:
-        from agentctl_core.kernel.contrib import (
+        from orberad.kernel.contrib import (
             AssetBundle,
             CliCommand,
             RateCategory,
             Route,
             SseEvent,
         )
-        from agentctl_core.kernel.lazy import lazy
+        from orberad.kernel.lazy import lazy
 
         from . import app, conf, routes
 

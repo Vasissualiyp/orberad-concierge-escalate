@@ -38,7 +38,7 @@ def arrived(server: Real, ref: str, made: dict) -> None:
     """The agent got exactly the shown message, and the files are what was shown."""
     until(lambda: made["id"] in server.said(ref))
     card = server.cards()[ref]
-    uploads = Path(card["cwd"]) / ".actl" / "uploads"
+    uploads = Path(card["cwd"]) / ".orberad" / "uploads"
     (batch,) = {p.parent for p in uploads.rglob("*.md") if made["id"] in p.read_text("utf-8")} or {
         p.parent for p in uploads.rglob("REQUEST.md")
     }
@@ -121,7 +121,7 @@ def test_an_agent_that_only_claims_to_be_ours_is_not(real) -> None:
     assert real.said_of(turn["id"])["entry"] is None
 
     note = json.dumps({"ref": forged, "sid": "0a1b2c", "status": "sent"})
-    done = real.actl("forge-note", turn["id"], note, env=FORGE)
+    done = real.orberad("forge-note", turn["id"], note, env=FORGE)
     assert done.returncode == 0, done.stderr
     assert real.said_of(turn["id"])["entry"] is None
     after = real.preview(turn["id"])
@@ -149,29 +149,29 @@ def test_an_unclear_start_is_not_settled_by_an_agent_with_our_refs(real) -> None
 
 
 def _now() -> str:
-    from agentctl_core.kernel.clock import iso
+    from orberad.kernel.clock import iso
 
     return iso()
 
 
 def test_agents_are_refused_and_the_command_only_shows(real) -> None:
     turn = real.ask("draw a logo for demo-project")
-    done = real.actl("concierge-escalate", "--turn", turn["id"])
+    done = real.orberad("concierge-escalate", "--turn", turn["id"])
     assert done.returncode == 0, done.stderr
     assert "Nothing was sent. Sending is confirmed on the page: http://127.0.0.1:" in done.stdout
     assert "--- REQUEST.md ---" in done.stdout and "prompt:" in done.stdout
-    data = real.actl("concierge-escalate", "--json", "--kind", "fake")
+    data = real.orberad("concierge-escalate", "--json", "--kind", "fake")
     found = json.loads(data.stdout)
     assert found["dry_run"] is True and found["turn"] == turn["id"]
     assert found["confirm_at"].endswith("/app/dock/concierge")
-    inside = real.actl("concierge-escalate", env={"ACTL_AGENT": "box1/fake-000000000001"})
+    inside = real.orberad("concierge-escalate", env={"ORBERAD_AGENT": "box1/fake-000000000001"})
     assert inside.returncode == 3 and "agent" in inside.stderr
     assert real.cards() == {}
 
 
 def test_the_checkout_is_set_in_the_config_file_only(real) -> None:
     body = {"owner": "concierge-escalate", "values": {"repos": [{"path": "/elsewhere"}]}}
-    made = real.owner.post("/api/settings", {"via": "click", **body}, {"x-actl-via": "click"})
+    made = real.owner.post("/api/settings", {"via": "click", **body}, {"x-orberad-via": "click"})
     assert made.status == 400 and "config file" in made.body.decode(), (made.status, made.body)
     assert real.get(f"{CE}/state")["on"] is True
     turn = real.ask("draw a logo for demo-project")

@@ -1,6 +1,6 @@
-# actl-concierge-escalate
+# orberad-concierge-escalate
 
-A plugin for agentctl-core (`plugin.toml`, `src/actl_concierge_escalate/`) that needs the plugin `concierge`. It uses
+A plugin for orberad (`plugin.toml`, `src/orberad_concierge_escalate/`) that needs the plugin `concierge`. It uses
 only documented interfaces of the two; it never edits them.
 
 - Checks: `scripts/check fast` before every commit, `scripts/check e2e [files]` for the browser.

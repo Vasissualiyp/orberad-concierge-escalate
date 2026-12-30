@@ -1,7 +1,7 @@
-# actl-concierge-escalate
+# orberad-concierge-escalate
 
-A plugin for [agentctl-core](https://github.com/Vasissualiyp/agentctl-core): hand what the
-[concierge](https://github.com/Vasissualiyp/actl-concierge) could not do to a coding agent, after you confirm it.
+A plugin for [Orberad](https://github.com/Vasissualiyp/orberad): hand what the
+[concierge](https://github.com/Vasissualiyp/orberad-concierge) could not do to a coding agent, after you confirm it.
 
 ![The sheet: what failed, which agent gets it, your note, and the start of what will be sent](docs/screenshots/sheet.png)
 
@@ -19,22 +19,22 @@ The pictures show made-up data, a scripted stand-in for the model and a stand-in
 
 ## What you need
 
-- agentctl-core 1.13 or newer (below 2).
-- The plugin [concierge](https://github.com/Vasissualiyp/actl-concierge), 0.2 or newer (required).
-- A checkout of the program on a machine of your inventory (normally a clone of the concierge or of agentctl-core).
+- Orberad 1.13 or newer (below 2).
+- The plugin [concierge](https://github.com/Vasissualiyp/orberad-concierge), 0.2 or newer (required).
+- A checkout of the program on a machine of your inventory (normally a clone of the concierge or of Orberad).
 - Optional: `git` on that machine, to offer again an earlier agent that moved into a git worktree of the checkout.
 
 ## Install
 
-1. Install [agentctl-core](https://github.com/Vasissualiyp/agentctl-core).
+1. Install [Orberad](https://github.com/Vasissualiyp/orberad).
 2. Add the concierge first, then this plugin:
 
    ```sh
-   actl plugin add https://github.com/Vasissualiyp/actl-concierge
-   actl plugin add https://github.com/Vasissualiyp/actl-concierge-escalate
+   orberad plugin add https://github.com/Vasissualiyp/orberad-concierge
+   orberad plugin add https://github.com/Vasissualiyp/orberad-concierge-escalate
    ```
 
-3. Name the checkout in `~/.config/agentctl-core/config.toml`. Without it the plugin shows nothing.
+3. Name the checkout in `~/.config/orberad/config.toml`. Without it the plugin shows nothing.
 
    ```toml
    [[plugins.concierge-escalate.repos]]
@@ -42,27 +42,27 @@ The pictures show made-up data, a scripted stand-in for the model and a stand-in
    path = "~/code/demo-project" # absolute, or ~/...
    ```
 
-4. Restart the web server with `actl web restart`.
+4. Restart the web server with `orberad web restart`.
 5. Ask the concierge something (key `c`): a **Send to a coding agent** button stands under the answer.
 
-**From a checkout** instead of `actl plugin add`, name the directories in `config.toml`, then restart:
+**From a checkout** instead of `orberad plugin add`, name the directories in `config.toml`, then restart:
 
 ```toml
 [plugins]
-paths = ["/home/alice/src/actl-concierge", "/home/alice/src/actl-concierge-escalate"]
+paths = ["/home/alice/src/orberad-concierge", "/home/alice/src/orberad-concierge-escalate"]
 ```
 
 **Update, switch off, remove:**
 
 ```sh
-actl plugin update concierge-escalate
-actl plugin disable concierge-escalate       # and: actl plugin enable concierge-escalate
-actl plugin remove concierge-escalate        # keeps its settings and state; --purge deletes them
-actl web restart                # after any of these
+orberad plugin update concierge-escalate
+orberad plugin disable concierge-escalate       # and: orberad plugin enable concierge-escalate
+orberad plugin remove concierge-escalate        # keeps its settings and state; --purge deletes them
+orberad web restart                # after any of these
 ```
 
 A directory named in `paths` cannot be removed with `remove`: take it out of the file. See
-[Plugins](https://github.com/Vasissualiyp/agentctl-core/blob/main/docs/plugins.md).
+[Plugins](https://github.com/Vasissualiyp/orberad/blob/main/docs/plugins.md).
 
 ## Use it
 
@@ -80,7 +80,7 @@ agent). When the server or the other machine went away in the middle of the send
 same: the turn and the sheet say so, look at the agent first. If it is unclear whether an agent was started, nothing is
 repeated: look at the agents list, and press **Start anew** if there is none. Nothing is retried by itself.
 
-`actl concierge-escalate` shows the same dry run on the command line (`--turn`, `--turns`, `--agent`, `--kind`,
+`orberad concierge-escalate` shows the same dry run on the command line (`--turn`, `--turns`, `--agent`, `--kind`,
 `--model`, `--note`, `--json`). It never sends: sending is confirmed on the page.
 
 ## Settings
@@ -124,18 +124,18 @@ The plugin's own store keeps ids, agent references, states, counts and hashes, n
 ## Development
 
 ```
-git clone https://github.com/Vasissualiyp/actl-concierge-escalate actl-concierge-escalate && cd actl-concierge-escalate
+git clone https://github.com/Vasissualiyp/orberad-concierge-escalate orberad-concierge-escalate && cd orberad-concierge-escalate
 python -m venv .venv
-.venv/bin/pip install -e "<agentctl-core checkout>[dev]" -e ".[dev]"
-git clone https://github.com/Vasissualiyp/actl-concierge ../actl-concierge   # or set ACTL_CONCIERGE_TREE
+.venv/bin/pip install -e "<orberad checkout>[dev]" -e ".[dev]"
+git clone https://github.com/Vasissualiyp/orberad-concierge ../orberad-concierge   # or set ORBERAD_CONCIERGE_TREE
 .venv/bin/python -m pytest            # no PYTHONPATH needed
 scripts/check fast                    # ruff, eslint, prettier, sizes, unit and JavaScript tests
 scripts/check e2e                     # the browser tests (Playwright)
-actl plugin check .
+orberad plugin check .
 ```
 
 Without the concierge's checkout the tests that need it are skipped and say why. The lint and JavaScript tests need Node.
-`actl plugin check` needs the concierge too: name its checkout in `[plugins] paths` of the `ACTL_HOME` it runs with.
+`orberad plugin check` needs the concierge too: name its checkout in `[plugins] paths` of the `ORBERAD_HOME` it runs with.
 No test starts a real model or a real agent: the concierge's scripted engine and core's fake agent stand in.
 
 ## Licence
