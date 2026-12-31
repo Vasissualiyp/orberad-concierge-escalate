@@ -119,6 +119,7 @@ def _record(handle: Any, req: Request, plan: Plan, actor: Actor, eid: str) -> di
         "cwd": None if new else target["cwd"],
         "kind": target["kind"],
         "model": target["model"],
+        "by": target.get("by"),
         "turns": plan.preview["stats"]["turns"],
         "bytes": plan.preview["stats"]["bytes"],
         "via": actor.via,

@@ -4,9 +4,13 @@ checkout that got what was shown, and what does not count as this plugin's own."
 from __future__ import annotations
 
 import json
+import os
+import signal
 from pathlib import Path
 
 import pytest
+from orberad.kernel.paths import Paths
+from orberad.model.records import RecordStore
 
 from concierge_tree import needs_concierge
 from realserver import CE, FORGE, Real, until
@@ -28,6 +32,15 @@ def real(tmp_path, isolated, real_tmux_bin):
 def entries(server: Real) -> list[dict]:
     (path,) = server.home.rglob("concierge-escalate/entries.json")
     return json.loads(path.read_text(encoding="utf-8"))["entries"]
+
+
+def label(server: Real, ref: str, eid: str) -> None:
+    """Write this plugin's label into the record, as any process of the account can: the New form
+    takes none."""
+    refs = {"concierge_escalate": eid}
+    store = RecordStore(Paths.from_env({"ORBERAD_HOME": str(server.home)}), host="box1")
+    store.set_fields(ref.partition("/")[2], {"refs": refs}, source="test")
+    assert server.get(f"/api/agents/{ref}")["record"]["refs"] == refs
 
 
 def session(server: Real, ref: str) -> str:
@@ -105,20 +118,13 @@ def test_replay_wrong_digest_and_a_changed_agent_are_refused(real) -> None:
     assert len(real.cards()) == 1 and len(entries(real)) == 1
 
 
-def test_an_agent_that_only_claims_to_be_ours_is_not(real) -> None:
+def test_a_persons_agent_that_claims_to_be_ours_counts_as_a_persons_only(real) -> None:
     turn = real.ask("draw a logo for demo-project")
-    forged = real.agent(
-        "pretend",
-        refs={"concierge_escalate": "ce-300317-174640-0a1b"},
-    )
-    assert forged in real.cards()
+    forged = real.agent("pretend")
+    label(real, forged, "ce-300317-174640-0a1b")
     made = real.preview(turn["id"])
-    assert made["agents"] == [] and made["today"]["n"] == 0 and made["blocked"] is None
-    named = real.preview(turn["id"], agent=forged)
-    assert "no longer idle" in named["blocked"]
-    since = real.cards()[forged]["state_since"]
-    real.confirm(turn["id"], named, status=409, agent=forged, expect_since=since)
-    assert real.said_of(turn["id"])["entry"] is None
+    assert [(a["ref"], a["by"]) for a in made["agents"]] == [(forged, "person")]
+    assert made["target"]["mode"] == "new" and made["today"]["n"] == 0 and made["sent"] is None
 
     note = json.dumps({"ref": forged, "sid": "0a1b2c", "status": "sent"})
     done = real.orberad("forge-note", turn["id"], note, env=FORGE)
@@ -138,10 +144,10 @@ def test_an_unclear_start_is_not_settled_by_an_agent_with_our_refs(real) -> None
     state = real.home / "state" / "plugins" / "concierge-escalate"
     state.mkdir(parents=True, exist_ok=True)
     (state / "entries.json").write_text(json.dumps({"v": 1, "entries": [entry]}))
-    real.agent("it must be me", refs={"concierge_escalate": made["id"]})
+    label(real, real.agent("it must be me"), made["id"])
     again = real.preview(turn["id"])
     assert "look at the agents list" in again["blocked"]
-    assert again["agents"] == [] and again["today"]["n"] == 1
+    assert [a["by"] for a in again["agents"]] == ["person"] and again["today"]["n"] == 1
     assert real.said_of(turn["id"])["entry"]["status"] == "unclear"
     anew = real.preview(turn["id"], anew=True)
     assert anew["blocked"] is None
@@ -152,6 +158,45 @@ def _now() -> str:
     from orberad.kernel.clock import iso
 
     return iso()
+
+
+def test_an_agent_started_by_the_new_form_is_offered_and_gets_it(real, tmp_path) -> None:
+    turn = real.ask("draw a logo for demo-project")
+    ref = real.agent("tidy the docs folder")
+    outside = tmp_path / "elsewhere"
+    outside.mkdir()
+    (real.project / "way-out").symlink_to(outside)
+    far = real.agent("something else", cwd=str(real.project / "way-out"))
+    made = real.preview(turn["id"])
+    assert [(a["ref"], a["by"]) for a in made["agents"]] == [(ref, "person")]
+    assert "no longer idle" in real.preview(turn["id"], agent=far)["blocked"]
+    made = real.preview(turn["id"], agent=ref)
+    assert made["target"]["cwd"] == str(real.project.resolve())
+    assert real.confirm(turn["id"], made)["status"] == "sent"
+    arrived(real, ref, made)
+    assert real.cards()[ref]["started_by"] == "person"
+
+
+@pytest.mark.parametrize("what", ["asks", "wants-permission", "killed"])
+def test_a_persons_agent_that_moved_on_after_the_dry_run_gets_nothing(real, what) -> None:
+    turn = real.ask("draw a logo for demo-project")
+    ref = real.agent("tidy the docs folder")
+    made = real.preview(turn["id"], agent=ref)
+    if what == "killed":  # and nobody has looked at its pane since
+        os.kill(real.get(f"/api/agents/{ref}")["record"]["pid"], signal.SIGKILL)
+        path, body = f"{CE}/confirm", {"turn": turn["id"], "agent": ref, "confirm": True}
+        body |= {"id": made["id"], "digest": made["digest"]}
+        body |= {"expect_since": made["target"]["state_since"], "via": "click"}
+        reply = real.owner.post(path, body)
+        assert reply.status == 409 or reply.json()["status"] == "started", reply.body
+    else:
+        text = "/ask which one? | a | b" if what == "asks" else '/perm Bash {"command": "ls"}'
+        real.post(f"/api/agents/{ref}/send", {"text": text})
+        waits = "waiting_input" if what == "asks" else "needs_permission"
+        until(lambda: real.cards()[ref]["state"] == waits)
+        real.confirm(turn["id"], made, status=409)
+        assert real.said_of(turn["id"])["entry"] is None
+    assert made["id"] not in real.said(ref)
 
 
 def test_agents_are_refused_and_the_command_only_shows(real) -> None:

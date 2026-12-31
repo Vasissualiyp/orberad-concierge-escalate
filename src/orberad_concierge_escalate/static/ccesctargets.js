@@ -96,16 +96,22 @@ export function agentTargets(preview, sel, on) {
         ...testid('esc-agent-' + a.sid),
       },
       radio('Use ' + a.sid, chosen, () => on.agent(a)),
-      h('span', {
-        class: 'esc-agenttext',
-        text: [`↻ ${a.sid}`, L.idleLabel(a.idle_s), modelText(a), a.task]
-          .filter(Boolean)
-          .join(' · '),
-      }),
+      h(
+        'span',
+        { class: 'esc-agenttext' },
+        h('span', {
+          class: 'esc-agentline',
+          text: [`↻ ${a.sid}`, L.byLabel(a.by), L.idleLabel(a.idle_s), modelText(a), a.task]
+            .filter(Boolean)
+            .join(' · '),
+        }),
+        h('span', { class: 'esc-place', text: a.place }),
+        chosen && h('span', { class: 'esc-goes', ...testid('esc-goes-on'), text: L.goesOnText }),
+      ),
     );
   });
   if (rows.length) return rows;
-  return [h('div', { class: 'esc-muted', text: 'No idle agent from an earlier request' })];
+  return [h('div', { class: 'esc-muted', text: 'No idle agent in the checkout' })];
 }
 
 export function againTarget(preview) {

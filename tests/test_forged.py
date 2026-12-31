@@ -5,10 +5,15 @@ the account can, they are nobody to this plugin, on any of its ways."""
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 
 import pytest
+from orberad.hosts import protocol
 from orberad.kernel.paths import Paths
 from orberad.model.records import RecordStore
+from orberad.testing.web import PERSON
 
 from concierge_tree import needs_concierge
 from realserver import FORGE, Real, until
@@ -84,6 +89,29 @@ def test_send_again_and_the_count_do_not_follow_a_forged_agent(real, caller, tmp
     assert (done["status"], done["ref"]) == ("sent", entry["ref"])
     until(lambda: made["id"] in real.said(entry["ref"]))
     assert "attached" not in real.said(forged)
+
+
+def test_a_start_relayed_as_a_persons_is_nobodys(real) -> None:
+    """`orberad node call` takes any request, also one that says a person clicked."""
+    turn = real.ask("draw a logo for demo-project")
+    actor = {"surface": "web", "human": True, "agent": None, "role": "owner", "via": "click"}
+    spec = {"kind": "fake", "cwd": str(real.project), "prompt": "hi", "started_by": "person"}
+    asked = protocol.request("start", {"actor": actor, "spec": spec}, sender="box2")
+    for env in ({}, {"ORBERAD_AGENT": CALLERS["agent"]}):
+        done = subprocess.run(
+            [sys.executable, "-P", "-c", PERSON, "node", "call", "start"],
+            input=asked,
+            env={**os.environ, **real.env, **env},
+            capture_output=True,
+            timeout=90,
+            check=False,
+        )
+        made = protocol.parse_answer(done.stdout, host="box1")["agent"]
+        ref = f"box1/{made['key']}"
+        real.idle(ref)
+        assert real.cards()[ref]["started_by"] == ("agent" if env else "cli")
+        shown = real.preview(turn["id"], agent=ref)
+        assert shown["agents"] == [] and "no longer idle" in shown["blocked"]
 
 
 def test_no_command_and_no_route_sends_for_an_agent(real) -> None:

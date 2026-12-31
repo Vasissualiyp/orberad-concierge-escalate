@@ -28,7 +28,7 @@ class App:
         return found
 
     def threads(self) -> Any:
-        return self.booted.services.get("concierge.threads", ">=1,<2")
+        return self.booted.services.get("concierge.threads", ">=1.1,<2")
 
     @cached_property
     def ledger(self) -> Any:

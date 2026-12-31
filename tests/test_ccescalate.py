@@ -315,7 +315,7 @@ def _started(handle, **kw):
     return agent
 
 
-def test_reuse_only_of_an_idle_agent_this_plugin_started(handle) -> None:
+def test_reuse_of_an_idle_agent_this_plugin_started(handle) -> None:
     agent = _started(handle)
     other = card("claude-700007", str(handle.repo))  # in the checkout, started by someone else
     handle.fake.cards.append(other)
@@ -366,12 +366,13 @@ def test_the_latest_agents_are_offered_first_and_at_most_eight(handle) -> None:
         )
         where = {"host": "", "path": str(handle.repo)}
         started.append({"ref": f"box1/{key}", "repo": where, "cwd": str(handle.repo)})
-    rows = ccrepos.reuse_candidates(cards, started, conf)
+    rows = ccrepos.reuse_candidates(None, cards, started, conf)[:8]
     assert [r["ref"] for r in rows] == [f"box1/claude-{i:06d}" for i in range(9, 1, -1)]
     assert len(rows[0]["task"]) == 50
 
 
-def test_an_agent_in_a_worktree_of_the_checkout_is_still_there(tmp_path) -> None:
+def test_an_agent_in_a_worktree_of_the_checkout_is_still_there(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(ccsteps.ccrepos.inventory, "own", lambda: "box1")
     repo, tree = tmp_path / "demo-project", tmp_path / "demo-project-wt"
     env = {"PATH": os.environ["PATH"], "HOME": str(tmp_path)}
 
@@ -383,6 +384,7 @@ def test_an_agent_in_a_worktree_of_the_checkout_is_still_there(tmp_path) -> None
     git("-C", str(repo), *who, "commit", "-q", "--allow-empty", "-m", "start")
     git("-C", str(repo), "worktree", "add", "-q", str(tree))
     real = str(repo.resolve())
+    (tree / "src").mkdir()
     assert ccrepos.still_there(str(tree.resolve() / "src"), "", real, {})
     assert not ccrepos.still_there(str(tmp_path / "demo-project-other"), "", real, {})
     assert ccrepos.worktrees("", str(tmp_path)) == ()

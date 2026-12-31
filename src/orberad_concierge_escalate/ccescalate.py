@@ -21,6 +21,7 @@ TURNS_DEFAULT, TURNS_MIN, TURNS_MAX = 6, 1, 12
 TURN_RE = re.compile(r"ct-[0-9a-f]{10}")
 # core fills such a reference with data when a person sends a message
 REF_TOKEN = re.compile(r"(?<![\w@])@[a-z][a-z0-9-]{0,39}:[A-Za-z0-9_.:/-]{1,128}")
+PROMOTED = "the concierge runs as an agent: return to quick mode first"
 ALREADY = {
     "sent": "already sent to {sid}",
     "started": "{sid} was started but did not get everything: use Send again on the turn",
@@ -126,10 +127,9 @@ class _Draft:
         fleet = self.backend.fleet(all=True)
         self.cards = {c.ref: c for c in fleet.cards}
         self.repos = ccrepos.repo_rows(self.backend, self.conf)
-        self.agents = [
-            _agent_row(row, self.now)
-            for row in ccrepos.reuse_candidates(self.cards, self.ledger.started(), self.conf)
-        ]
+        found = ccrepos.reuse_candidates(self.backend, self.cards, self.ledger.started(), self.conf)
+        self.eligible = {row["ref"] for row in found}
+        self.agents = [_agent_row(row, self.now) for row in found[: ccrepos.REUSE_MAX]]
         self.choices: list[dict] = []
         self.sent_already = True
 
@@ -204,7 +204,7 @@ class _Draft:
         if row is None:
             self.block("that agent is no longer idle in the checkout")
             return {"mode": "reuse", "ref": self.req.agent}
-        keys = ("ref", "sid", "host", "cwd", "kind", "model", "state", "state_since", "repo")
+        keys = ("ref", "sid", "host", "cwd", "kind", "model", "state", "state_since", "repo", "by")
         return {"mode": "reuse", **{k: row[k] for k in keys}}
 
     def _again(self) -> dict[str, Any]:
@@ -216,6 +216,8 @@ class _Draft:
             return out
         if card.state not in ccrepos.REUSE_STATES or card.host_stale:
             self.block("that agent is busy or does not answer: wait until it is idle")
+        elif self.entry["mode"] == "reuse" and ref not in self.eligible:
+            self.block("that agent is no longer idle in the checkout")
         out.update(
             host=card.host,
             cwd=card.cwd,
@@ -253,6 +255,8 @@ def build(handle: Any, req: Request, eid: str | None = None) -> Plan:
     """The dry run for `req`."""
     note = check_note(req.note)
     threads = handle.threads()
+    if threads.promoted():
+        raise Refused("busy", PROMOTED)
     draft = _Draft(handle, req, eid)
     n = draft.entry["turns"] if req.again else req.turns
     turns = pick_turns(threads, req.turn, n)

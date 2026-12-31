@@ -20,7 +20,7 @@ pytestmark = [needs_concierge, pytest.mark.e2e, pytest.mark.usefixtures("one_bro
 
 
 def opacity(locator) -> str:
-    return locator.evaluate("e => getComputedStyle(e.closest('.ce-action')).opacity")
+    return locator.evaluate("e => getComputedStyle(e).opacity")
 
 
 @pytest.mark.parametrize("theme", THEMES)
@@ -42,10 +42,10 @@ def test_send_a_failed_turn(real, name, size, theme) -> None:
             view.locator(".cc-ta").hover()
             assert opacity(quiet) == "0" and opacity(strong) == "1"
             view.locator(f'.cc-turn[data-id="{good["id"]}"]').hover()
-            expect(quiet.locator("..")).to_have_css("opacity", "1")
+            expect(quiet).to_have_css("opacity", "1")
             view.locator(".cc-ta").hover()
             quiet.focus()
-            expect(quiet.locator("..")).to_have_css("opacity", "1")
+            expect(quiet).to_have_css("opacity", "1")
         shot(page, f"turns-{name}-{theme}")
 
         strong.click()

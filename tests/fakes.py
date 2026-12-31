@@ -42,6 +42,10 @@ class Threads:
     def __init__(self) -> None:
         self.rows: list[dict] = []
         self.notes: list[tuple[str, str, str]] = []
+        self.agent_runs = False  # the concierge goes on as a real agent
+
+    def promoted(self) -> bool:
+        return self.agent_runs
 
     def add(self, **kw: Any) -> dict:
         turn = make_turn(len(self.rows) + 1, **kw)
@@ -76,6 +80,7 @@ def card(key: str, cwd: str, **kw: Any) -> SimpleNamespace:
         "question": None,
         "host_stale": False,
         "sub": False,
+        "started_by": "",
     }
     values.update(kw)
     return SimpleNamespace(**values)
@@ -118,6 +123,7 @@ class Backend:
     def start(self, spec: Any) -> Any:
         self._step("start", spec)
         new = card("claude-900001", str(spec.cwd), kind=spec.kind, host=spec.host or "box1")
+        new.started_by = "person"  # as core says of a start by a person's click
         self.cards.append(new)
         return new
 
@@ -125,7 +131,9 @@ class Backend:
         found = next((c for c in self.cards if c.ref == ref), None)
         if found is None:
             raise NotFound("no such agent")
-        record = {"session_id": "s1" if self.ready else None}
+        keys = ("host", "cwd", "state", "state_since", "started_by", "question")
+        record = {k: getattr(found, k) for k in keys}
+        record["session_id"] = "s1" if self.ready else None
         return SimpleNamespace(card=found, record=record)
 
     def upload(self, ref, name, chunks, length, batch, actor) -> Any:

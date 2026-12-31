@@ -19,7 +19,7 @@ MANIFEST = tomllib.loads((REPO / "plugin.toml").read_text(encoding="utf-8"))
 def test_the_manifest() -> None:
     assert MANIFEST["id"] == contributor.id == "concierge-escalate"
     assert MANIFEST["version"] == __version__
-    assert MANIFEST["requires"] == {"core": ">=1.13,<2", "concierge": ">=0.2"}
+    assert MANIFEST["requires"] == {"core": ">=1.19,<2", "concierge": ">=0.3"}
     assert contributor.requires == ("concierge",)
 
 
@@ -55,4 +55,4 @@ def test_without_the_concierge_it_is_blocked_with_a_reason() -> None:
     home = plugins.home_with(REPO)
     paths = Paths.from_env({"ORBERAD_HOME": str(home)})
     (found,) = loader.discover(paths, config.load(paths))
-    assert found.state == "blocked" and "requires concierge >=0.2" in found.reason
+    assert found.state == "blocked" and "requires concierge >=0.3" in found.reason

@@ -178,7 +178,9 @@ def render_request(
     """REQUEST.md (<= CAP_REQUEST): what was asked, what failed and where the code is."""
     first, last = turns[0].get("seq", "?"), turns[-1].get("seq", "?")
     who = f"{target.get('kind') or 'default'}/{target.get('model') or 'default'}"
-    if target.get("mode") == "reuse":
+    if target.get("mode") == "reuse" and target.get("by") == "person":
+        who = f"the agent {line(target.get('sid'))} that a person had started in this checkout"
+    elif target.get("mode") == "reuse":
         who = f"the agent {line(target.get('sid'))} that was started for an earlier request"
     else:
         who = f"a new agent ({line(who)})"

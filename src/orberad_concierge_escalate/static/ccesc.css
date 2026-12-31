@@ -34,13 +34,6 @@
   font-size: var(--t-sm);
 }
 
-/* a quiet button shows with the turn's hover or focus; where there is no hover it always does */
-@media (hover: hover) and (pointer: fine) {
-  .cc-turn:not(:hover):not(:focus-within) .ce-quiet {
-    opacity: 0;
-  }
-}
-
 @media (hover: none), (pointer: coarse) {
   .ce-action .btn,
   .ce-sent {
@@ -158,8 +151,16 @@
 }
 
 .esc-agenttext {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.esc-place,
+.esc-goes {
+  color: var(--muted);
+  font-size: var(--t-xs);
 }
 
 .esc-muted,

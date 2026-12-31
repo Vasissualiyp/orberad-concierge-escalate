@@ -6,8 +6,8 @@ description = "Hand what the concierge could not do to a coding agent, after you
 license = "AGPL-3.0-or-later"
 
 [requires]
-core = ">=1.13,<2"
-concierge = ">=0.2"
+core = ">=1.19,<2"
+concierge = ">=0.3"
 
 [optional]
 
@@ -16,7 +16,7 @@ dependencies = []
 
 [system]
 commands = [
-  { name = "git", optional = true, check = ["git", "--version"], reason = "Finds the worktrees of a configured checkout when an earlier agent is offered again" },
+  { name = "git", optional = true, check = ["git", "--version"], reason = "Finds the worktrees of a configured checkout when an agent in one is offered" },
 ]
 services = []
 

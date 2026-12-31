@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 from orberad.kernel.contrib import RateCategory, Route
 from orberad.kernel.lazy import lazy
+from orberad.model.types import Actor
 from orberad.testing.web import InProcessServer
 
-from fakes import Handle
-from orberad_concierge_escalate import app, routes
+from fakes import Handle, Refused, card
+from orberad_concierge_escalate import app, ccsteps, routes
 
 BASE = routes.BASE
 
@@ -59,6 +62,28 @@ def test_a_viewer_gets_nothing(made) -> None:
     assert viewer.get(f"{BASE}/state?turns={turn['id']}").status == 403
     assert post(viewer, "preview", {"turn": turn["id"]}).status == 403
     assert post(viewer, "confirm", {"turn": turn["id"]}).status == 403
+    assert handle.fake.calls == []
+
+
+def test_a_viewer_and_an_agent_cannot_choose_an_agent(made, monkeypatch) -> None:
+    server, handle = made
+    turn = handle.said.add()
+    monkeypatch.setattr(ccsteps.ccrepos.inventory, "own", lambda: "box1")
+    agent = card("claude-500005", str(handle.repo), started_by="person")
+    handle.fake.cards.append(agent)
+    body = {"turn": turn["id"], "agent": agent.ref}
+    shown = post(server.session(), "preview", body).json()
+    assert shown["target"]["ref"] == agent.ref
+    pressed = {**confirm_body(shown, turn), "agent": agent.ref}
+    pressed["expect_since"] = shown["target"]["state_since"]
+    viewer = server.session(role="viewer")
+    assert post(viewer, "preview", body).status == 403
+    assert post(viewer, "confirm", pressed).status == 403
+    for actor in (Actor("web", agent="fake-000000000001", device="d" * 32), Actor("mcp")):
+        with pytest.raises(Refused):
+            routes.confirm(SimpleNamespace(actor=actor, json=pressed))
+    foreign = {"x-orberad-via": "click", "origin": "https://example.com"}
+    assert server.session().post(f"{BASE}/confirm", pressed, foreign).status == 403
     assert handle.fake.calls == []
 
 

@@ -31,6 +31,21 @@ def in_view(page, locator) -> bool:
     )
 
 
+def start_by_the_new_form(real, page, prompt: str) -> str:
+    """Start an agent in the checkout as a person does: on the page New agent; its ref."""
+    page.goto(real.server.url.rstrip("/") + "/app/new")
+    page.get_by_role("radio", name="Fake").check(force=True)
+    box = page.get_by_role("combobox", name="Directory")
+    box.fill(str(real.project))
+    box.press("Escape")  # the list of directories
+    page.get_by_label("Prompt").fill(prompt)
+    page.get_by_role("button", name="Start agent").click()
+    page.wait_for_url(re.compile(r"/app/agents/"))
+    [ref] = real.cards()
+    real.idle(ref)
+    return ref
+
+
 def test_a_changed_agent_is_shown_again_before_it_gets_anything(real) -> None:
     failed, good = two_turns(real)
     ref = real.confirm(failed["id"], real.preview(failed["id"]))["ref"]
@@ -113,6 +128,28 @@ def test_an_answer_that_does_not_come_offers_nothing_to_press_again(real) -> Non
         expect(page.get_by_test_id("esc-sheet")).to_have_count(0)
         expect(turn.get_by_test_id("ce-sent")).to_contain_text("Sent to")
     assert len(real.cards()) == 1
+
+
+@pytest.mark.parametrize("name,size", SIZES)
+def test_the_sheet_offers_an_agent_started_by_the_new_form(real, name, size) -> None:
+    failed, _ = two_turns(real)
+    with view_of(real, size, "light", name == "phone") as (page, view):
+        other = page.context.new_page()  # the concierge stays as it is in this one
+        ref = start_by_the_new_form(real, other, "tidy the docs folder")
+        other.close()
+        sid = real.cards()[ref]["sid"]
+        turn_of(view, failed).get_by_test_id("ce-send").click()
+        row = page.get_by_test_id(f"esc-agent-{sid}")
+        expect(row).to_contain_text("started by a person")
+        expect(row).to_contain_text("demo-project")
+        # the program picks no agent
+        expect(page.get_by_test_id("esc-target-new").locator("input[type=radio]")).to_be_checked()
+        expect(page.get_by_test_id("esc-goes-on")).to_have_count(0)
+        row.click()
+        expect(page.get_by_test_id("esc-goes-on")).to_contain_text("earlier conversation goes on")
+        expect(page.get_by_test_id("esc-send")).to_have_text(f"Send to {sid}")
+        expect(page.get_by_test_id("esc-send")).to_be_enabled()
+        shot(page, f"person-{name}")
 
 
 def test_keys_alone_send_a_turn(real) -> None:

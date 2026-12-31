@@ -12,7 +12,7 @@ A plugin for [Orberad](https://github.com/Vasissualiyp/orberad): hand what the
 - Adds one button under each answer of the concierge: **Send to a coding agent**.
 - A sheet shows exactly what would be sent (a message and two files) before anything leaves.
 - One confirm: an agent in a checkout of your program gets the conversation and is asked to make the concierge able to
-  do it next time.
+  do it next time: a new one, or an idle one that you pick.
 - The button is strong under an answer that failed, and quiet under the others.
 
 <img src="docs/screenshots/turns.png" width="40%" alt="The button under two answers: strong under the one that failed">
@@ -21,10 +21,10 @@ The pictures show made-up data, a scripted stand-in for the model and a stand-in
 
 ## What you need
 
-- Orberad 1.13 or newer (below 2).
-- The plugin [concierge](https://github.com/Vasissualiyp/orberad-concierge), 0.2 or newer (required).
+- Orberad 1.19 or newer (below 2).
+- The plugin [concierge](https://github.com/Vasissualiyp/orberad-concierge), 0.3 or newer (required).
 - A checkout of the program on a machine of your inventory (normally a clone of the concierge or of Orberad).
-- Optional: `git` on that machine, to offer again an earlier agent that moved into a git worktree of the checkout.
+- Optional: `git` on that machine, to offer an agent that is in a git worktree of the checkout.
 
 ## Install
 
@@ -72,8 +72,8 @@ A directory named in `paths` cannot be removed with `remove`: take it out of the
    without a model although model use is on, a tool failed, the concierge said it cannot do it, or there is no real
    answer. Otherwise it is quiet: it shows on hover or focus, and always on a touch screen.
 2. The sheet asks for a dry run: what failed, how many turns go along (1 to 12, 6 by default), a new agent in a
-   configured checkout or an idle one that this plugin started earlier, an optional note, and the exact message and
-   files with their sizes and directory. Any change asks again.
+   configured checkout or an idle one (see below), an optional note, and the exact message and files with their sizes
+   and directory. Any change asks again. A new agent is chosen until you pick another.
 3. One confirm, bound to that dry run. A new agent is started without a first message; `REQUEST.md` and `thread.md` are
    attached to it through core's uploads; then the message is sent. The turn shows "Sent to <agent>".
 
@@ -84,6 +84,21 @@ repeated: look at the agents list, and press **Start anew** if there is none. No
 
 `orberad concierge-escalate` shows the same dry run on the command line (`--turn`, `--turns`, `--agent`, `--kind`,
 `--model`, `--note`, `--json`). It never sends: sending is confirmed on the page.
+
+### An agent that is already there
+
+The sheet also lists up to 8 idle or done agents with no open question, newest first, each with its directory:
+
+- agents that this plugin started earlier, while they are still in their checkout;
+- on this machine, agents that **a person** started (from the web, by a click or a key) whose directory is in a
+  configured checkout of this machine or in a git worktree of it. Symbolic links are followed: a directory that only
+  looks as if it were inside does not count.
+
+An agent started by an agent, from the command line or by another plugin is not offered, also not by its id. On another
+machine only the plugin's own agents are offered. An agent you pick keeps its earlier conversation: the message is added
+to it. All of this is checked again when you confirm. The files are written to the agent's own upload folder.
+
+While the concierge itself runs as an agent, nothing is shown or sent: return to quick mode first.
 
 ## Settings
 
@@ -108,8 +123,10 @@ The plugin's own store keeps ids, agent references, states, counts and hashes, n
   at a time, and `per_day` a day. Viewers and agents get nothing; there is no MCP tool.
 - A confirm is refused when the dry run it names is not what would be sent now, when its id was used, or when the chosen
   agent's state changed.
-- "Already sent", the daily count and the agents that can be chosen again come from the plugin's own store. An agent
-  that carries this plugin's label, or a note on a turn, changes none of them.
+- "Already sent" and the daily count come from the plugin's own store. Which agents can be chosen comes from that store
+  and, for agents that a person started, from core's record of who started them (`started_by`). An agent that carries
+  this plugin's label, or a note on a turn, changes none of this. A process of your own account can write any record:
+  nothing here protects against that.
 - The browser names a checkout and a choice by number. It never names a machine or a directory.
 - A note or message with `@name:id` references is refused, so that core adds no data to it.
 - The agent is told not to push, merge or deploy. It is an ordinary agent: what it may do is what your harness and its
@@ -117,8 +134,8 @@ The plugin's own store keeps ids, agent references, states, counts and hashes, n
 
 ## Limits / not verified yet
 
-- The server cannot tell that a conversation is currently running as a real agent (promoted); the page hides the button
-  then, the command line does not. Nothing is lost by that: only finished answers of the concierge itself can be sent.
+- On another machine the directory of the plugin's own agent is compared as that machine names it: symbolic links are
+  not followed there.
 - A new agent gets its message once its harness has reported a session. One that reports it only after a first message
   is "not ready" after 20 seconds; **Send again** then sends the message without that wait.
 - No real model and no real coding agent were used in the tests: a script and a stand-in agent play them.

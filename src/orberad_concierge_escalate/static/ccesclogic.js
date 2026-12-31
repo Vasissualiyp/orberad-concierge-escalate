@@ -152,6 +152,12 @@ export const idleLabel = (s) => {
   return 'idle ' + Math.floor(n / 86400) + ' d';
 };
 
+/** Why an agent is offered: a person started it, or this button did. */
+export const byLabel = (by) =>
+  by === 'person' ? 'started by a person' : 'from an earlier request';
+
+export const goesOnText = 'Its earlier conversation goes on: the message is added to it';
+
 export const todayLine = (t) =>
   t && t.n != null && t.cap != null ? `${t.n} of ${t.cap} today` : '';
 export const lateText = 'No answer yet: the turn shows what became of it';

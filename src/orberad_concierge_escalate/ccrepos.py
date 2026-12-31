@@ -1,7 +1,9 @@
-"""The configured checkouts, and the agents started earlier that are still in one of them.
+"""The configured checkouts, and the agents in one of them that may be given a conversation.
 
-Everything a command is run on comes from the config file (or from where core itself put an agent
-this plugin started there); never from a request, a record's refs or an agent's own words.
+Those are the agents this plugin started (its own record says which) and, on this machine, the
+agents that a person started (core's ``started_by`` on the record says so). Everything a command
+is run on comes from the config file (or from where core itself put an agent this plugin started
+there); never from a request, a record's refs or an agent's own words.
 """
 
 from __future__ import annotations
@@ -96,10 +98,56 @@ def _inside(cwd: str, root: str) -> bool:
     return cwd == root or cwd.startswith(root.rstrip("/") + "/")
 
 
+def _gitdir(tree: str) -> str:
+    """Where the ``.git`` file of a linked worktree points; "" for anything else."""
+    try:
+        with open(os.path.join(tree, ".git"), "rb") as handle:  # a directory fails here
+            text = handle.read(4096).decode("utf-8", "replace")
+    except OSError:
+        return ""
+    if not text.startswith("gitdir: "):
+        return ""
+    return os.path.realpath(os.path.join(tree, text[len("gitdir: ") :].strip()))
+
+
+def _common(root: str) -> str:
+    """The git directory that the worktrees of the checkout with its top at `root` share; "" when
+    `root` is not the top of a checkout (a directory inside one does not stand for all of it)."""
+    own = os.path.join(root, ".git")
+    if os.path.isdir(own):
+        return os.path.realpath(own)
+    parent = os.path.dirname(_gitdir(root))
+    return os.path.dirname(parent) if os.path.basename(parent) == "worktrees" else ""
+
+
+def _linked(root: str, seen: dict) -> tuple[str, ...]:
+    """The linked worktrees of the local checkout at `root`, each with its ``.git`` pointing back:
+    what git lists alone can name any directory."""
+    if ("", root) not in seen:
+        common = _common(root)
+        listed = [os.path.realpath(t) for t in worktrees("", root)] if common else []
+        home = os.path.join(common, "worktrees")
+        seen[("", root)] = tuple(t for t in listed if os.path.dirname(_gitdir(t)) == home)
+    return seen[("", root)]
+
+
+def local_inside(cwd: str, root: str, seen: dict) -> bool:
+    """Whether the directory `cwd` of this machine, with every symbolic link followed, is in the
+    checkout at `root` or in a git worktree of it."""
+    if not os.path.isabs(cwd) or not root:
+        return False
+    real, top = os.path.realpath(cwd), os.path.realpath(os.path.expanduser(root))
+    if not os.path.isdir(real):
+        return False
+    return _inside(real, top) or any(_inside(real, tree) for tree in _linked(top, seen))
+
+
 def still_there(cwd: str, host: str, root: str, seen: dict) -> bool:
     """Whether `cwd` is in the checkout at `root` or in a git worktree of it."""
     if not cwd or not root:
         return False
+    if is_local(host):
+        return local_inside(cwd, root, seen)
     if _inside(cwd, root):
         return True
     if (host, root) not in seen:
@@ -107,38 +155,90 @@ def still_there(cwd: str, host: str, root: str, seen: dict) -> bool:
     return any(_inside(cwd, tree) for tree in seen[(host, root)])
 
 
-def reuse_candidates(
-    cards: dict[str, Any], started: list[dict[str, Any]], conf: Conf
-) -> list[dict[str, Any]]:
-    """Idle or done agents that this plugin started and that are still in a configured checkout,
-    newest first, at most 8. `started` is the own record; `cards` are the fleet's."""
+def _free(state: str, question: Any) -> bool:
+    return state in REUSE_STATES and not question
+
+
+def _card_free(card: Any) -> bool:
+    return not (card.host_stale or card.sub) and _free(card.state, card.question)
+
+
+def _row(card: Any, repo: Repo, by: str, cwd: str, state_since: str) -> tuple[str, dict]:
+    return (
+        card.last_event_at or card.state_since,
+        {
+            "ref": card.ref,
+            "sid": card.sid,
+            "host": card.host,
+            "cwd": cwd,
+            "place": cwd if is_local(repo.host) else f"{repo.host}:{cwd}",
+            "kind": card.kind,
+            "model": card.model or "",
+            "state": card.state,
+            "state_since": state_since,
+            "task": card.title[:50],
+            "repo": repo.id,
+            "by": by,
+        },
+    )
+
+
+def _own(cards: dict, started: list[dict], conf: Conf, seen: dict) -> dict[str, tuple]:
+    """The agents this plugin started, from its own record."""
     configured = {(r.host, r.path): r for r in conf.repos}
-    found: dict[str, tuple[str, dict]] = {}
-    seen: dict = {}
+    found: dict[str, tuple] = {}
     for entry in started:
         ref = entry["ref"]
         repo = configured.get((entry["repo"]["host"], entry["repo"]["path"]))
         card = cards.get(ref)
-        if ref in found or repo is None or card is None:
+        if ref in found or repo is None or card is None or not _card_free(card):
             continue
-        if card.host_stale or card.sub or card.state not in REUSE_STATES or card.question:
+        if still_there(card.cwd, repo.host, entry.get("cwd") or "", seen):
+            found[ref] = _row(card, repo, "plugin", card.cwd, card.state_since)
+    return found
+
+
+def _record(backend: Any, ref: str) -> dict[str, Any]:
+    """The record of an agent of this machine, read now."""
+    try:
+        return backend.agent(ref).record
+    except OrberadError:
+        return {}
+
+
+def _persons(backend: Any, cards: dict, conf: Conf, seen: dict, known: dict) -> dict[str, tuple]:
+    """The agents of this machine that a person started and that are in a configured checkout of
+    this machine. What another machine says of who started an agent proves nothing."""
+    here = inventory.own()
+    repos = [r for r in conf.repos if is_local(r.host)]
+    found: dict[str, tuple] = {}
+    for ref, card in cards.items():
+        if ref in known or not repos or card.host != here or not ref.startswith(f"{here}/"):
             continue
-        if not still_there(card.cwd, repo.host, entry.get("cwd") or "", seen):
+        if card.started_by != "person" or not _card_free(card):
             continue
-        found[ref] = (
-            card.last_event_at or card.state_since,
-            {
-                "ref": ref,
-                "sid": card.sid,
-                "host": card.host,
-                "cwd": card.cwd,
-                "kind": card.kind,
-                "model": card.model or "",
-                "state": card.state,
-                "state_since": card.state_since,
-                "task": card.title[:50],
-                "repo": repo.id,
-            },
-        )
+        if not any(local_inside(card.cwd, r.path, seen) for r in repos):
+            continue
+        record = _record(backend, ref)  # the card may be a moment old
+        if record.get("started_by") != "person" or record.get("parent"):
+            continue
+        if not _free(record.get("state"), record.get("question")):
+            continue
+        cwd = record.get("cwd") or ""
+        repo = next((r for r in repos if local_inside(cwd, r.path, seen)), None)
+        if repo is not None:
+            found[ref] = _row(card, repo, "person", cwd, record.get("state_since"))
+    return found
+
+
+def reuse_candidates(
+    backend: Any, cards: dict[str, Any], started: list[dict[str, Any]], conf: Conf
+) -> list[dict[str, Any]]:
+    """Idle or done agents with no open question, in a configured checkout: those this plugin
+    started (`started` is the own record) and those a person started on this machine. Newest
+    first; `cards` are the fleet's."""
+    seen: dict = {}
+    found = _own(cards, started, conf, seen)
+    found.update(_persons(backend, cards, conf, seen, found))
     newest = sorted(found.values(), key=lambda item: item[0], reverse=True)
-    return [row for _, row in newest[:REUSE_MAX]]
+    return [row for _, row in newest]

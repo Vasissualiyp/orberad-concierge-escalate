@@ -102,7 +102,7 @@ function footer(sdk, shared, host, turn) {
   };
   const parts = (o, entry) => {
     if (o.button) {
-      const cls = o.strong ? 'btn ce-send ce-strong' : 'btn quiet ce-send';
+      const cls = o.strong ? 'btn ce-send ce-strong' : 'btn quiet ce-send cc-quiet';
       const send = button(cls, o.label, 'ce-send', () => void open({}));
       send.title = o.title;
       return [send];
@@ -127,7 +127,6 @@ function footer(sdk, shared, host, turn) {
     const key = o.show ? JSON.stringify([o, env.escalations]) : '';
     if (key === drawn) return;
     drawn = key;
-    host.classList.toggle('ce-quiet', o.show && o.button && !o.strong);
     host.replaceChildren(...(o.show ? parts(o, env.escalations.at(-1)) : []));
   };
   const remove = shared.add({ turn: () => m, paint });

@@ -64,6 +64,13 @@ def test_text_says_nothing_was_sent_and_nothing_was(handle) -> None:
     assert handle.fake.calls == [] and handle.ledger.entries() == []
 
 
+def test_the_command_refuses_while_the_concierge_runs_as_an_agent(handle) -> None:
+    handle.said.add()
+    handle.said.agent_runs = True
+    with pytest.raises(Refused, match="runs as an agent"):
+        run()
+
+
 def test_there_is_no_way_to_send(handle) -> None:
     for option in ("--yes", "--send", "--confirm"):
         with pytest.raises(SystemExit):

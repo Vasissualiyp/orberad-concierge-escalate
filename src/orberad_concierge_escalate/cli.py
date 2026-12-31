@@ -59,6 +59,9 @@ def text(preview: dict[str, Any]) -> str:
             who += f" on {target['host']}"
     else:
         who = f"agent {target.get('sid') or target['ref']}"
+        if target.get("cwd"):
+            who += f" in {target['cwd']}"
+        who += " (its earlier conversation goes on)"
     lines = [f"turns: {len(preview['turns'])}", f"target: {who}"]
     lines += [f"reason: {r}" for r in preview["reason_lines"]]
     lines.append(
@@ -79,7 +82,7 @@ class Command:
     def configure(parser: argparse.ArgumentParser) -> None:
         parser.add_argument("--turn", help="the turn (default: the newest finished one)")
         parser.add_argument("--turns", type=int, default=ccescalate.TURNS_DEFAULT, help="1 to 12")
-        parser.add_argument("--agent", metavar="REF", help="an idle agent started earlier")
+        parser.add_argument("--agent", metavar="REF", help="an idle agent in a configured checkout")
         parser.add_argument("--kind", help="the harness of a configured choice")
         parser.add_argument("--model", help="the model of a configured choice")
         parser.add_argument("--note", default="", help="extra instruction for the agent")

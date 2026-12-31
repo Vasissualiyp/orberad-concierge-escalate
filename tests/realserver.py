@@ -199,7 +199,8 @@ class Real(Person):
         self.script_file.write_text(json.dumps(steps), encoding="utf-8")
 
     def agent(self, prompt: str, **body) -> str:
-        """A fake agent in a pane of its own, started by no plugin, after it has answered."""
+        """A fake agent in a pane of its own, started by no plugin, after it has answered: what
+        the New form does with a person's click, so core records a person."""
         given = {"kind": "fake", "cwd": str(self.project), "prompt": prompt, **body}
         ref = self.post("/api/new", given)["card"]["ref"]
         self.idle(ref)
